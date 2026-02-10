@@ -1,12 +1,22 @@
-FROM golang:1.25.7-alpine AS builder
+FROM golang:1.25.7-alpine
+LABEL member1="fcharles" \
+        member2="mkangeth"\
+        member3="ksilas"\
+        project="ascii-art-web-dockerize"
 
 WORKDIR /app
 
 # Copy go.mod first for caching
 COPY go.mod ./
-RUN go mod download
 
 # Copy all source code
 COPY . .
 
-CMD ["go", "run", "main.go"]
+# Build binary
+RUN go build -o app ./main.go
+
+# Expose port
+EXPOSE 8080
+
+# Run app
+CMD ["./app"]
