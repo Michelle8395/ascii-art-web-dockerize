@@ -1,3 +1,16 @@
+# ascii-art-web-dockerize
+
+A small Go web application that converts input text into ASCII art. The repository contains a lightweight web server, a set of built-in banner fonts, and templates to render results in the browser. The project is intended to be easy to run locally or inside a Docker container for simple deployment/testing.
+
+### Dockerfile — brief explanation (what each step does and why it matters)
+- `FROM golang:1.25.7-alpine` — uses the official Go image on Alpine Linux. Alpine keeps image size small and provides a build environment for Go.
+- `WORKDIR /app` — sets the working directory inside the container so subsequent commands run in `/app`.
+- `COPY go.mod ./` — copying `go.mod` first lets Docker cache module download steps when your dependency list doesn't change. This makes repeated builds much faster.
+- `COPY . .` — copies the rest of the project into the container. This is necessary to compile the application and include embedded assets.
+- `RUN go build -o app ./main.go` — compiles the Go application into a single `app` binary. By building inside the image you ensure the binary is compatible with the runtime environment.
+- `EXPOSE 8080` — documents that the app listens on port 8080. This does not publish the port by itself; use `-p` when running the container.
+- `CMD ["./app"]` — the default command the container runs: start the compiled server.
+
 ## Run with Docker
 
 Build and run using the provided scripts or the docker CLI. Each action below shows the helper script (if included) and the equivalent docker CLI command. Use the sudo-prefixed command if your Docker requires root privileges or your user is not in the docker group.
@@ -78,7 +91,9 @@ docker system prune -a --volumes -f
 sudo docker system prune -a --volumes -f
 ```
 
-Notes
-- The app listens on port 8080. If that port is in use, change the host mapping when running (for example `-p 9090:8080`).
-- Use sudo if your user isn't in the docker group or Docker requires elevated privileges.
-- Scripts wrap these commands for convenience — inspect them if you need to customize options (ports, names, etc.).
+Additional resources
+- To run locally for development: `go run ./main.go`.
+- If you want an even smaller production image, consider using a multi-stage build that copies the compiled binary into a minimal `scratch` or `alpine` runtime image.
+
+License / contributors
+- Contributors: `fcharles`, `mkangeth`, `ksilas` (see `Dockerfile` LABELs).
